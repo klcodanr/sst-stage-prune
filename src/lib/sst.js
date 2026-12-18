@@ -77,13 +77,13 @@ export const getAppInfo = async ({ pkgMgr, sstScript }) => {
 
 /**
  * Determines whether an SST operation failed because its state is locked.
- * SST reports a recommendation to run `sst unlock` on command stderr when
+ * SST reports a recommendation to run `sst unlock` in command output when
  * execFile exits unsuccessfully.
  *
  * @param {unknown} error
  */
 export const isStageLocked = (error) => {
-  const message = [error?.message, error?.stderr]
+  const message = [error?.message, error?.stdout, error?.stderr]
     .filter((value) => typeof value === "string")
     .join(" ");
 
@@ -101,7 +101,6 @@ export const unlockStage = async (stage, options) =>
     options.pkgMgr,
     ["run", options.sstScript, "--", "unlock", "--stage", stage],
     {
-      stdio: "inherit",
       streamLogs: true,
     },
   );
@@ -117,7 +116,6 @@ export const removeStage = async (stage, options) => {
       options.pkgMgr,
       ["run", options.sstScript, "--", "remove", "--stage", stage],
       {
-        stdio: "inherit",
         streamLogs: true,
       },
     );
@@ -131,7 +129,6 @@ export const removeStage = async (stage, options) => {
       options.pkgMgr,
       ["run", options.sstScript, "--", "remove", "--stage", stage],
       {
-        stdio: "inherit",
         streamLogs: true,
       },
     );

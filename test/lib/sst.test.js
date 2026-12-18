@@ -87,7 +87,6 @@ describe("removeStage", () => {
       "yarn",
       ["run", "my-sst", "--", "remove", "--stage", "PR-123"],
       {
-        stdio: "inherit",
         streamLogs: true,
       },
     );
@@ -97,7 +96,7 @@ describe("removeStage", () => {
     vi.mocked(run)
       .mockRejectedValueOnce(
         Object.assign(new Error("command failed"), {
-          stderr:
+          stdout:
             "Locked A concurrent update was detected on the app. Run `sst unlock` to remove the lock and try again.",
         }),
       )
@@ -109,19 +108,19 @@ describe("removeStage", () => {
       1,
       "yarn",
       ["run", "my-sst", "--", "remove", "--stage", "PR-123"],
-      { stdio: "inherit", streamLogs: true },
+      { streamLogs: true },
     );
     expect(run).toHaveBeenNthCalledWith(
       2,
       "yarn",
       ["run", "my-sst", "--", "unlock", "--stage", "PR-123"],
-      { stdio: "inherit", streamLogs: true },
+      { streamLogs: true },
     );
     expect(run).toHaveBeenNthCalledWith(
       3,
       "yarn",
       ["run", "my-sst", "--", "remove", "--stage", "PR-123"],
-      { stdio: "inherit", streamLogs: true },
+      { streamLogs: true },
     );
   });
 
@@ -136,6 +135,16 @@ describe("removeStage", () => {
 });
 
 describe("isStageLocked", () => {
+  it("detects lock errors in stdout", () => {
+    expect(
+      isStageLocked({
+        message: "command failed",
+        stdout:
+          "Locked A concurrent update was detected on the app. Run `sst unlock` to remove the lock and try again.",
+      }),
+    ).toBe(true);
+  });
+
   it("detects lock errors in stderr", () => {
     expect(
       isStageLocked({
@@ -164,7 +173,7 @@ describe("unlockStage", () => {
     expect(run).toHaveBeenCalledWith(
       "pnpm",
       ["run", "sst", "--", "unlock", "--stage", "PR-123"],
-      { stdio: "inherit", streamLogs: true },
+      { streamLogs: true },
     );
   });
 });
