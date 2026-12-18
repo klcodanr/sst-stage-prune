@@ -42,7 +42,7 @@ describe("run", () => {
   it("rejects when execFile returns an error", async () => {
     const error = new Error("boom");
     execFileMock.mockImplementation((_command, _args, callback, _options) => {
-      callback(error, "", "");
+      callback(error, "out", "err");
       return {
         stdout: { on: vi.fn() },
         stderr: { on: vi.fn() },
@@ -51,9 +51,31 @@ describe("run", () => {
 
     await expect(run("node", ["bad"])).rejects.toMatchObject({
       message: "boom",
-      stdout: "",
-      stderr: "",
+      stdout: "out",
+      stderr: "err",
     });
+  });
+
+  it("does not pass the streamLogs option to execFile", async () => {
+    execFileMock.mockImplementation((_command, _args, callback, _options) => {
+      callback(null, "", "");
+      return {
+        stdout: { on: vi.fn() },
+        stderr: { on: vi.fn() },
+      };
+    });
+
+    await run("node", ["script.js"], { streamLogs: true });
+
+    expect(execFileMock).toHaveBeenCalledWith(
+      "node",
+      ["script.js"],
+      expect.any(Function),
+      {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      },
+    );
   });
 
   it("streams logs to process stdout and stderr when requested", async () => {

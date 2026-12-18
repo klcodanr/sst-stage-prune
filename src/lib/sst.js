@@ -77,13 +77,13 @@ export const getAppInfo = async ({ pkgMgr, sstScript }) => {
 
 /**
  * Determines whether an SST operation failed because its state is locked.
- * SST reports a recommendation to run `sst unlock` on command stderr when
+ * SST reports a recommendation to run `sst unlock` in command output when
  * execFile exits unsuccessfully.
  *
  * @param {unknown} error
  */
 export const isStageLocked = (error) => {
-  const message = [error?.message, error?.stderr]
+  const message = [error?.message, error?.stdout, error?.stderr]
     .filter((value) => typeof value === "string")
     .join(" ");
 

@@ -96,7 +96,7 @@ describe("removeStage", () => {
     vi.mocked(run)
       .mockRejectedValueOnce(
         Object.assign(new Error("command failed"), {
-          stderr:
+          stdout:
             "Locked A concurrent update was detected on the app. Run `sst unlock` to remove the lock and try again.",
         }),
       )
@@ -135,6 +135,16 @@ describe("removeStage", () => {
 });
 
 describe("isStageLocked", () => {
+  it("detects lock errors in stdout", () => {
+    expect(
+      isStageLocked({
+        message: "command failed",
+        stdout:
+          "Locked A concurrent update was detected on the app. Run `sst unlock` to remove the lock and try again.",
+      }),
+    ).toBe(true);
+  });
+
   it("detects lock errors in stderr", () => {
     expect(
       isStageLocked({
